@@ -1,0 +1,14 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * USAGE: chmod +x solution
+ * php8.4 solution
+ * 
+ *  
+ * @author 
+ */
+
+
+// First, load the input.txt
+
