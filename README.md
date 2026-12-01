@@ -2,9 +2,9 @@
 
 Just playing along with Advent of Code. 
 
-- inputs are `{year}/{month}/input.txt`
-- puzzles are `{year}/{month}/puzzle.md`
-- solutions are `{year}/{month}/solution` or `{year}/{month}/solution.LANG` (I may solve different days in different languages)
+- inputs are `{year}/{day}/input.txt`
+- puzzles are `{year}/{day}/puzzle.md`
+- solutions are `{year}/{day}/solution` or `{year}/{day}/solution.LANG` (I may solve different days in different languages)
 
 ## Follow along
 
