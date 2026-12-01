@@ -25,14 +25,33 @@ $array = array_filter(explode("\n", $contents));
 // Count the values from the array
 $values = array_count_values($array);
 
-// Sort them most frequent to least frequent (asc sort)
-arsort($values);
+// Alias most frequent values (part 1)
+$mostFrequentValues = $values;
+
+// Alias least frequent values (part 2)
+$leastFrequestValues = $values;
+
+// Sort mostFrequentValues copy of array by most frequent to least frequent (asc sort)
+arsort($mostFrequentValues);
+
+// Sort leastFrequestValues copy of array by most frequent to least frequent (asc sort)
+asort($leastFrequestValues);
 
 // Find 3 numbers that appear most often
-$values = array_slice(array_keys($values), 0, 3, true);
+$topThree = array_slice(array_keys($mostFrequentValues), 0, 3, true);
+
+// Find 3 numbers that appear least often
+$bottomThree = array_slice(array_keys($leastFrequestValues), 0, 3, true);
 
 // multiply the three values together
-$total = $values[0] * $values[1] * $values[2];
+$totals = [
+    'most' => $topThree[0] * $topThree[1] * $topThree[2],
+    'least' => $bottomThree[0] * $bottomThree[1] * $bottomThree[2],
+];
 
 // output the answer
-echo $total;
+echo <<<OUTPUT
+Most Frequent Values (Part 1): {$totals['most']}
+
+Least Frequent Values (Part 2): {$totals['least']}
+OUTPUT;
