@@ -2,13 +2,37 @@
 <?php
 
 /**
- * USAGE: chmod +x solution
- * php8.4 solution
- * 
- *  
- * @author 
+ * Advent of Code 2026 - Day 1
+ * Reads and processes input.txt to solve puzzle.md
+ *
+ * chmod +x solution && ./solution
+ * OR: php8.4 solution
+ *
+ * @author Mikey Burton <mikey@mikey.app>
+ * @license GPLv3
+ * @version 1.2.0
+ * @since 2026/12/01
+ * @example ./solution
  */
 
+// Get the contents of input.txt
+$file = __DIR__ . '/input.txt';
+$contents = file_get_contents($file);
 
-// First, load the input.txt
+// Parse into array
+$array = array_filter(explode("\n", $contents));
 
+// Count the values from the array
+$values = array_count_values($array);
+
+// Sort them most frequent to least frequent (asc sort)
+arsort($values);
+
+// Find 3 numbers that appear most often
+$values = array_slice(array_keys($values), 0, 3, true);
+
+// multiply the three values together
+$total = $values[0] * $values[1] * $values[2];
+
+// output the answer
+echo $total;
