@@ -1,0 +1,164 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Advent of Code 2026 - Day 3
+ * Reads and processes input.txt to solve puzzle.md
+ *
+ * chmod +x solution && ./solution
+ * OR: php8.4 solution
+ *
+ * @author Mikey Burton <mikey@mikey.app>
+ * @license GPLv3
+ * @since 2026/12/03
+ * @example ./solution
+ */
+
+// Get the contents of input.txt
+$file = __DIR__ . '/input.txt';
+
+// "The forest"
+$contents = file_get_contents($file);
+$contents = trim($contents);
+$contentsArr = explode("\n", $contents);
+
+// How many rows? (height of forest)
+$numRows = count($contentsArr);
+
+// How many columns (width of forest)
+$numCols = strlen($contentsArr[0]);
+
+echo "\r\n-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-\r\n";
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\r\n";
+echo "The forest is {$numRows} rows by {$numCols} columns\r\n";
+echo "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-\r\n";
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\r\n\r\n";
+
+// Part 1:
+
+// set the counter to 0
+$counter = 0;
+
+// Loop over every row index
+foreach ($contentsArr as $rowIndex => $row) {
+    // Loop over every column index
+    foreach (str_split($row) as $colIndex => $cell) {
+        // Skip this cell unless it's a '#', because it has to be the top-left corner
+        if ($cell != '#') {
+            continue;
+        }
+        // Loop over side length s, starting at 1
+        for ($side = 1; $rowIndex + $side < $numRows && $colIndex + $side < $numCols; $side++) {
+            // The other three corners are:
+            // top-right = rowIndex, colIndex + side = $contentsArr[$rowIndex][$colIndex + $side]
+            $topRight = $contentsArr[$rowIndex][$colIndex + $side];
+            // bottom-left = rowIndex + side, colIndex -> $contentsArr[$rowIndex + $side][$colIndex]
+            $bottomLeft = $contentsArr[$rowIndex + $side][$colIndex];
+            // bottom-right = rowIndex + side, colIndex + s -> $contentsArr[$rowIndex + $side][$colIndex + $side]
+            $bottomRight = $contentsArr[$rowIndex + $side][$colIndex + $side];
+
+            // if all three are '#', $counter++
+            if (($topRight == '#') && ($bottomLeft == '#') && ($bottomRight == '#')) {
+                $counter++;
+
+                echo "\tSquare #{$counter}: top-left ({$rowIndex}, {$colIndex}), side {$side}\r\n";
+            }
+        }
+    }
+}
+
+echo "\r\n-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-\r\n";
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\r\n";
+echo "The forest contains {$counter} grid-aligned squares\r\n";
+echo "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-\r\n";
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\r\n\r\n";
+
+
+// Part 2
+
+echo "\r\n-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-\r\n";
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\r\n";
+echo "Part 2: Rotated Squares\r\n";
+echo "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-\r\n";
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\r\n\r\n";
+
+$trees = [];
+$isTree = [];
+
+// Loop over every row index
+foreach ($contentsArr as $rowIndex => $row) {
+    // Loop over every column index
+    foreach (str_split($row) as $colIndex => $cell) {
+        // If the cell IS a tree..
+        if ($cell == '#') {
+            // Make a row, col pair to loop over later
+            $trees[] = [$rowIndex, $colIndex];
+            // lookup keyed by row,col, so we can use isset later..
+            $isTree["$rowIndex,$colIndex"] = true;
+        }
+    }
+}
+
+$numTrees = count($trees);
+echo "\tFound {$numTrees} trees in the forest.\r\n\r\n";
+
+// reset the counter to 0
+$counter = 0;
+
+// Squares already printed, so each one only shows once (display only, doesn't affect the count)
+$printed = [];
+
+// Loop over every tree A
+foreach ($trees as $a => [$rowA, $colA]) {
+    // Loop over every tree B
+    foreach ($trees as $b => [$rowB, $colB]) {
+        // Skip if B is the same tree as A
+        if ($a == $b) {
+            continue;
+        }
+
+        // Treat A to B as one side of a square
+        $rowStep = $rowB - $rowA;
+        $colStep = $colB - $colA;
+
+        // Turn that step 90 degrees
+        $turnedRowStep = $colStep;
+        $turnedColStep = -$rowStep;
+
+        // The other two corners are:
+        // C = B + turned step
+        // D = A + turned step
+        $c = ($rowB + $turnedRowStep) . ',' . ($colB + $turnedColStep);
+        $d = ($rowA + $turnedRowStep) . ',' . ($colA + $turnedColStep);
+
+        // If C and D are both trees, that's a square
+        if (isset($isTree[$c]) && isset($isTree[$d])) {
+            $counter++;
+
+            // Corners in order going round the square: A, B, C, D
+            $corners = ["$rowA,$colA", "$rowB,$colB", $c, $d];
+
+            // Same four corners in any order = same square, so a sorted copy gives one key per square
+            $sorted = $corners;
+            sort($sorted);
+            $squareKey = implode(' ', $sorted);
+
+            if (!isset($printed[$squareKey])) {
+                $printed[$squareKey] = true;
+                $squareNum = count($printed);
+                echo "\tSquare #{$squareNum}: (" . str_replace(',', ', ', implode(') -> (', $corners)) . ")\r\n";
+            }
+        }
+    }
+}
+
+echo "\r\n\t{$counter} sides found, each square has 4..\r\n";
+
+// Each square gets found once for every one of its four sides
+$counter = $counter / 4;
+
+echo "\r\n-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-\r\n";
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\r\n";
+echo "Allowing for rotation, the forest contains {$counter} squares\r\n";
+echo "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-\r\n";
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\r\n\r\n";
