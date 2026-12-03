@@ -1,0 +1,70 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Advent of Code 2026 - Day 2
+ * Reads and processes input.txt to solve puzzle.md
+ *
+ * chmod +x solution && ./solution
+ * OR: php8.4 solution
+ *
+ * @author Mikey Burton <mikey@mikey.app>
+ * @license GPLv3
+ * @since 2026/12/02
+ * @example ./solution
+ */
+
+// Get the contents of input.txt
+$file = __DIR__ . '/input.txt';
+
+// "The program"
+$contents = file_get_contents($file);
+
+// The six colors
+// give each a value
+$colors = [
+    'r' => 0,
+    'o' => 1,
+    'y' => 2,
+    'g' => 3,
+    'b' => 4,
+    'v' => 5
+];
+
+// The running count
+$count = 0;
+
+// The current color
+$currentColor = 'r';
+
+// Loop through each "step" in "the program"
+foreach (str_split($contents) as $letter) {
+
+    echo "We're on {$currentColor}\r\n";
+
+    // how far forward from my current color to this color?
+    $distance = $colors[$letter] - $colors[$currentColor];
+
+    // if it's the same color, that's a full lap not zero
+    if ($distance <= 0) {
+        echo "Full lap or wrap around detected! Distance is 6.\r\n";
+        $distance += 6;
+    }
+
+    echo "Distance between {$currentColor} and {$letter} is {$distance}.\r\n";
+
+    // add the distance to the count
+    $count += $distance;
+
+    echo "Running count is {$count}.\r\n";
+    echo "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-\r\n";
+    echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\r\n";
+
+    // we're now on this color..
+    $currentColor = $letter;
+} 
+echo "\r\n-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-\r\n";
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\r\n";
+echo "The robot travelled a total distance of {$count}\r\n";
+echo "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-\r\n";
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\r\n\r\n";
