@@ -20,6 +20,8 @@ $file = __DIR__ . '/input.txt';
 // "The program"
 $contents = file_get_contents($file);
 
+// Part 1:
+
 // The six colors
 // give each a value
 $colors = [
@@ -66,5 +68,82 @@ foreach (str_split($contents) as $letter) {
 echo "\r\n-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-\r\n";
 echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\r\n";
 echo "The robot travelled a total distance of {$count}\r\n";
+echo "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-\r\n";
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\r\n\r\n";
+
+
+// Part 2
+
+echo "\r\n-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-\r\n";
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\r\n";
+echo "Part 2: The Elves' Trick\r\n";
+echo "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-\r\n";
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\r\n\r\n";
+
+// count how many of each color are in the program
+$colorCounts = [
+    'r' => substr_count($contents, 'r'),
+    'o' => substr_count($contents, 'o'),
+    'y' => substr_count($contents, 'y'),
+    'g' => substr_count($contents, 'g'),
+    'b' => substr_count($contents, 'b'),
+    'v' => substr_count($contents, 'v'),
+];
+
+// Robot starts on 'r' 
+$currentColor = 'r';
+
+// running total = 0
+$count = 0;
+
+// repeat until every colours count is zero
+while (array_sum($colorCounts) > 0) {
+
+    // initialise variables to store furthest letter
+    $furthestLetter = null;
+    $furthestDistance = 0;
+
+    // for each color that still has letters remaining in the pile..
+    foreach ($colorCounts as $letter => $remaining) {
+        // If there are no letters remaining in the pile, move onto the next pile
+        if ($remaining === 0) {
+            continue;
+        }
+
+        // how far forward from my current color to this color?
+        $distance = $colors[$letter] - $colors[$currentColor];
+
+        // if it's the same color, that's a full lap not zero
+        if ($distance <= 0) {
+            echo "Full lap or wrap around detected! Distance is 6.\r\n";
+            $distance += 6;
+        }
+
+        echo "Distance between {$currentColor} and {$letter} is {$distance}.\r\n";
+
+        // Work out the furthest distance and winning letter
+        if ($distance > $furthestDistance) {
+            $furthestDistance = $distance;
+            $furthestLetter = $letter;
+        }
+    }
+
+    // add the furthest distance to the count
+    $count += $furthestDistance;
+
+    echo "Running count is {$count}.\r\n";
+    echo "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-\r\n";
+    echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\r\n";
+
+    // take 1 off that colour's count
+    $remaining = $colorCounts[$furthestLetter]--;
+
+    // we're now on this color..
+    $currentColor = $furthestLetter;
+}
+
+echo "\r\n-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-\r\n";
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\r\n";
+echo "With the Elves's trick, the robot travelled a total distance of {$count}\r\n";
 echo "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-\r\n";
 echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\r\n\r\n";
